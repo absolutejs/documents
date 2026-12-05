@@ -1,0 +1,20 @@
+{
+	"contract": 1,
+	"name": "@absolutejs/documents",
+	"releases": [
+		{
+			"changes": [
+				{
+					"kind": "added",
+					"summary": "readDocument, readDocuments, readDocumentFile and readDocumentUploads read a file or upload; readWebDocument plugs into @absolutejs/search's readWebpage as its readDocument so PDFs and Office files behind a URL are read too."
+				},
+				{
+					"kind": "added",
+					"summary": "Reads files into text: PDF (native text, bounded rendering, paged OCR with resumable checkpoints), Word/Excel/PowerPoint and OpenDocument, EPUB, RTF and legacy documents, email (.eml/.emlx/.mbox, Maildir, PST/OST) with thread reconciliation, and zip/tar/gzip archives. OCR and audio/video transcription are pluggable providers. Moved out of @absolutejs/rag, which re-exports it under its original names."
+				}
+			],
+			"date": "2026-12-05",
+			"version": "0.1.0"
+		}
+	]
+}

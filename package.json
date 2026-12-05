@@ -1,0 +1,57 @@
+{
+  "name": "@absolutejs/documents",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Read files into text: PDF, Office, EPUB, email and mailboxes, archives, plus pluggable OCR and transcription",
+  "license": "BSL-1.1",
+  "author": "Alex Kahn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/absolutejs/documents.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "changelog.json"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./helpers": {
+      "types": "./dist/helpers.d.ts",
+      "default": "./dist/helpers.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && bun build src/index.ts src/helpers.ts --outdir dist --root src --target bun --splitting --external pdfjs-dist --external pdf-lib --external zod && tsc --project tsconfig.build.json",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "check:package": "absolute-changelog check",
+    "prepublishOnly": "bun run check:package"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.3.289",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@absolutejs/changelog": "^0.6.0",
+    "@types/bun": "1.3.14",
+    "eslint": "^10.0.3",
+    "eslint-plugin-absolute": "^0.2.6",
+    "eslint-plugin-promise": "^7.2.1",
+    "globals": "^17.4.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.56.1"
+  }
+}
