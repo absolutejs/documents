@@ -1,3 +1,4 @@
+import { requireExtractionContext } from "../context";
 import {
   decodeGzipEntries,
   isZipData,
@@ -10,11 +11,11 @@ import {
   inferExtensionFromInput,
   inferNameFromInput,
 } from "../formats";
-import { DEFAULT_FILE_EXTRACTORS, extractDocuments } from "../registry";
 import { normalizeWhitespace } from "../text";
 import {
   type ArchiveEntry,
   type ArchiveExpander,
+  type ExtractionContext,
   type ExtractionInput,
   type ExtractorRegistryLike,
   type FileExtractor,
@@ -60,6 +61,7 @@ export const createBuiltinArchiveExpander = (): ArchiveExpander => ({
 });
 
 const expandArchiveEntry = async (
+  extractDocuments: ExtractionContext["extractDocuments"],
   entry: ArchiveEntry,
   archiveInput: ExtractionInput,
   extractors?: FileExtractor[],
@@ -150,14 +152,19 @@ export const createArchiveFileExtractor = (
 ): FileExtractor => ({
   name: `absolute_archive:${expander.name}`,
   supports: archiveExtractorSupports,
-  extract: async (input) => {
+  extract: async (input, context) => {
+    const { defaultExtractors, extractDocuments } = requireExtractionContext(
+      context,
+      `absolute_archive:${expander.name}`,
+    );
     const expanded = await expander.expand(input);
     const documents = await Promise.all(
       expanded.entries.map((entry) =>
         expandArchiveEntry(
+          extractDocuments,
           entry,
           input,
-          options.entryExtractors ?? DEFAULT_FILE_EXTRACTORS,
+          options.entryExtractors ?? defaultExtractors,
         ),
       ),
     );

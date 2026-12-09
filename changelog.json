@@ -5,6 +5,30 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "ExtractionContext: what extractDocuments passes an extractor as extract's second argument, so an extractor reading nested files recurses through the same registry",
+					"symbols": [
+						"ExtractionContext"
+					]
+				},
+				{
+					"kind": "changed",
+					"summary": "FileExtractor.extract receives an optional ExtractionContext as its second argument; extractors that take only the input are unaffected",
+					"symbols": [
+						"FileExtractor"
+					]
+				},
+				{
+					"kind": "fixed",
+					"summary": "Importing the package no longer fails with 'createBuiltinArchiveExpander is not a function': the archive, email and mailbox extractors imported the registry that builds them, a cycle that broke whichever module loaded first. They now recurse through the context extractDocuments passes them"
+				}
+			],
+			"date": "2026-12-09",
+			"version": "0.1.2"
+		},
+		{
+			"changes": [
+				{
 					"kind": "changed",
 					"summary": "License: production use depends on good standing under any commercial agreement with the Licensor, and the license gains a termination clause with a 30-day cure period"
 				}

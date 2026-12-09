@@ -261,7 +261,10 @@ export const extractDocuments = async (
       continue;
     }
 
-    const extracted = await extractor.extract(input);
+    const extracted = await extractor.extract(input, {
+      defaultExtractors: DEFAULT_FILE_EXTRACTORS,
+      extractDocuments,
+    });
     const documents = Array.isArray(extracted) ? extracted : [extracted];
 
     return documents.map((document) =>

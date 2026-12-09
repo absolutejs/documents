@@ -37,11 +37,28 @@ export type ExtractedDocument = DocumentContent & {
   extractor?: string;
 };
 
+/**
+ * What extractDocuments hands every extractor it runs. An extractor that reads
+ * nested files (archive entries, email attachments, mailbox messages) recurses
+ * through it, so no extractor imports the registry: the registry builds its
+ * default extractors from the extractor modules, and an import back would be a
+ * cycle that breaks whichever module loads first.
+ */
+export type ExtractionContext = {
+  defaultExtractors: FileExtractor[];
+  extractDocuments: (
+    input: ExtractionInput,
+    extractors?: FileExtractor[],
+    registry?: ExtractorRegistryLike,
+  ) => Promise<DocumentContent[]>;
+};
+
 export type FileExtractor = {
   name: string;
   supports: (input: ExtractionInput) => boolean | Promise<boolean>;
   extract: (
     input: ExtractionInput,
+    context?: ExtractionContext,
   ) =>
     | ExtractedDocument
     | ExtractedDocument[]

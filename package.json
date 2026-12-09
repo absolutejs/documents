@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/documents",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Read files into text: PDF, Office, EPUB, email and mailboxes, archives, plus pluggable OCR and transcription",
   "license": "BUSL-1.1",

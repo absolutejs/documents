@@ -1,3 +1,4 @@
+import { requireExtractionContext } from "../context";
 import {
   extractMailboxRecoveredEmbeddedReferences,
   splitMailboxContainerMessages,
@@ -12,14 +13,17 @@ import {
 } from "../formats";
 import { slugify } from "../identity";
 import { extractOrderedPrintableStrings } from "../legacy";
-import { extractDocuments } from "../registry";
 import { type FileExtractor } from "../types";
 import { mailboxContainerExtractorSupports } from "./supports";
 
 export const createMailboxContainerExtractor = (): FileExtractor => ({
   name: "absolute_mailbox_container",
   supports: mailboxContainerExtractorSupports,
-  extract: async (input) => {
+  extract: async (input, context) => {
+    const extraction = requireExtractionContext(
+      context,
+      "absolute_mailbox_container",
+    );
     const extension = inferExtensionFromInput(input);
     const format = extension.replace(/^\./, "") || "mailbox";
     const source =
@@ -41,6 +45,7 @@ export const createMailboxContainerExtractor = (): FileExtractor => ({
         messages.map(async (message, index) => {
           const messageSource = `${source}#messages/${index + 1}`;
           const extractedDocuments = await extractEmailDocumentsFromRawMessage(
+            extraction,
             input,
             message.raw,
             {
@@ -75,7 +80,7 @@ export const createMailboxContainerExtractor = (): FileExtractor => ({
           };
           const mailboxAttachmentDocuments = await Promise.all(
             message.attachments.map(async (attachment, attachmentIndex) =>
-              extractDocuments({
+              extraction.extractDocuments({
                 contentType: attachment.contentType,
                 data: attachment.data,
                 extractorRegistry: input.extractorRegistry,

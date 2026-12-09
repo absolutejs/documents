@@ -4,9 +4,12 @@ import {
   inferFormatFromName,
 } from "../formats";
 import { slugify } from "../identity";
-import { extractDocuments } from "../registry";
 import { normalizeWhitespace } from "../text";
-import { type ExtractedDocument, type ExtractionInput } from "../types";
+import {
+  type ExtractedDocument,
+  type ExtractionContext,
+  type ExtractionInput,
+} from "../types";
 import {
   chooseEmailBodyCandidate,
   choosePreferredEmailBodyText,
@@ -299,6 +302,7 @@ const parseEmailHeaders = (raw: string) => {
 };
 
 export const extractEmailDocumentsFromRawMessage = async (
+  { extractDocuments }: ExtractionContext,
   input: ExtractionInput,
   raw: string,
   options?: {

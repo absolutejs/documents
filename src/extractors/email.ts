@@ -1,4 +1,5 @@
 import { decodeLatin1 } from "../binary";
+import { requireExtractionContext } from "../context";
 import { decodeEmlxMessageData } from "../email/maildir";
 import { splitMboxMessages } from "../email/mbox";
 import { extractEmailDocumentsFromRawMessage } from "../email/message";
@@ -10,7 +11,8 @@ import { emailExtractorSupports } from "./supports";
 export const createEmailExtractor = (): FileExtractor => ({
   name: "absolute_email",
   supports: emailExtractorSupports,
-  extract: async (input) => {
+  extract: async (input, context) => {
+    const extraction = requireExtractionContext(context, "absolute_email");
     const source =
       input.source ??
       input.path ??
@@ -21,7 +23,7 @@ export const createEmailExtractor = (): FileExtractor => ({
       extension === ".emlx" ? decodeEmlxMessageData(input.data) : undefined;
     const raw = emlx?.raw ?? decodeLatin1(input.data);
     if (extension === ".emlx") {
-      return extractEmailDocumentsFromRawMessage(input, raw, {
+      return extractEmailDocumentsFromRawMessage(extraction, input, raw, {
         metadata: {
           emailMailboxContainerSource: source,
           emailMailboxFormat: "emlx",
@@ -44,7 +46,7 @@ export const createEmailExtractor = (): FileExtractor => ({
       const messages = splitMboxMessages(raw);
       const documents = await Promise.all(
         messages.map((messageRaw, index) =>
-          extractEmailDocumentsFromRawMessage(input, messageRaw, {
+          extractEmailDocumentsFromRawMessage(extraction, input, messageRaw, {
             metadata: {
               emailMailboxContainerSource: source,
               emailMailboxFormat: "mbox",
@@ -60,6 +62,6 @@ export const createEmailExtractor = (): FileExtractor => ({
       return documents.flat();
     }
 
-    return extractEmailDocumentsFromRawMessage(input, raw, { source });
+    return extractEmailDocumentsFromRawMessage(extraction, input, raw, { source });
   },
 });
