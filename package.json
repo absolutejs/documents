@@ -1,9 +1,9 @@
 {
   "name": "@absolutejs/documents",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Read files into text: PDF, Office, EPUB, email and mailboxes, archives, plus pluggable OCR and transcription",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "author": "Alex Kahn",
   "repository": {
     "type": "git",
