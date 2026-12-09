@@ -62,6 +62,8 @@ export const createEmailExtractor = (): FileExtractor => ({
       return documents.flat();
     }
 
-    return extractEmailDocumentsFromRawMessage(extraction, input, raw, { source });
+    return extractEmailDocumentsFromRawMessage(extraction, input, raw, {
+      source,
+    });
   },
 });
