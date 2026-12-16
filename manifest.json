@@ -1,0 +1,23 @@
+{
+  "contract": 2,
+  "identity": {
+    "name": "@absolutejs/documents",
+    "category": "data",
+    "tagline": "Extract text from documents, email and archives",
+    "description": "Read files into text: PDF, Office, EPUB, email and mailboxes, archives, plus pluggable OCR and transcription",
+    "docsUrl": "https://github.com/absolutejs/documents"
+  },
+  "discovery": {
+    "intents": ["extract text from documents, email and archives"],
+    "keywords": ["data", "documents"]
+  },
+  "integration": {
+    "mode": "code-first",
+    "description": "Import @absolutejs/documents in application code. Additional entry points include ./helpers."
+  },
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "wiring": []
+}
