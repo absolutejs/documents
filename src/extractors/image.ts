@@ -3,6 +3,7 @@ import { slugify } from "../identity";
 import { buildOCRSummaryText, ocrMetadata } from "../ocr";
 import { type FileExtractor, type OCRProvider } from "../types";
 import { imageExtractorSupports } from "./supports";
+import { recordDocumentsCall } from "../healthLog";
 
 export const createImageOCRExtractor = (
   provider: OCRProvider,
@@ -10,7 +11,12 @@ export const createImageOCRExtractor = (
   name: `absolute_image_ocr:${provider.name}`,
   supports: imageExtractorSupports,
   extract: async (input) => {
-    const result = await provider.extractText(input);
+    const result = await recordDocumentsCall(
+      "recognition",
+      provider.name,
+      () => provider.extractText(input),
+      (result) => typeof result?.text === "string",
+    );
     const summary = buildOCRSummaryText(result);
 
     return {

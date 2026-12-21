@@ -40,3 +40,23 @@ Rendering and paged OCR use `pdftoppm` (poppler-utils) when it is installed.
 ## License
 
 Business Source License 1.1; see [LICENSE](LICENSE).
+
+## Health checks
+
+`@absolutejs/documents/health` gives checks for `@absolutejs/health` (an
+optional peer):
+
+```ts
+import { createDocumentsHealthChecks } from "@absolutejs/documents/health";
+
+createDocumentsHealthChecks();
+```
+
+| Check                     | Fails when                                                         |
+| ------------------------- | ------------------------------------------------------------------ |
+| `documents_ocr`           | OCR providers keep throwing or returning no text, keyed by `name`. |
+| `documents_transcription` | Media transcribers keep throwing or returning no text.             |
+| `documents_checkpoints`   | The PDF checkpoint store keeps failing to load or save (degraded). |
+
+Nothing to wire: every provider call is recorded as it runs. A malformed file
+is the file's problem and never counts.

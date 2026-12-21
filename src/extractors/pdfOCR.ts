@@ -13,6 +13,7 @@ import {
   type PDFOCRExtractorOptions,
 } from "../types";
 import { pdfExtractorSupports } from "./supports";
+import { recordDocumentsCall } from "../healthLog";
 
 export const createPDFOCRExtractor = (
   options: PDFOCRExtractorOptions,
@@ -54,10 +55,16 @@ export const createPDFOCRExtractor = (
       };
     }
 
-    const ocr = await options.provider.extractText({
-      ...input,
-      contentType: input.contentType ?? "application/pdf",
-    });
+    const ocr = await recordDocumentsCall(
+      "recognition",
+      options.provider.name,
+      () =>
+        options.provider.extractText({
+          ...input,
+          contentType: input.contentType ?? "application/pdf",
+        }),
+      (result) => typeof result?.text === "string",
+    );
     const summary = buildOCRSummaryText(ocr);
     const baseMetadata = {
       ...ocrMetadata(ocr),
