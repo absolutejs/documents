@@ -19,6 +19,7 @@ import {
 } from "../types";
 import { mediaExtractorSupports } from "./supports";
 import { join } from "node:path";
+import { recordDocumentsCall } from "../healthLog";
 
 export const createMediaFileExtractor = (
   transcriber: MediaTranscriber,
@@ -26,7 +27,12 @@ export const createMediaFileExtractor = (
   name: `absolute_media:${transcriber.name}`,
   supports: mediaExtractorSupports,
   extract: async (input) => {
-    const result = await transcriber.transcribe(input);
+    const result = await recordDocumentsCall(
+      "transcription",
+      transcriber.name,
+      () => transcriber.transcribe(input),
+      (result) => typeof result?.text === "string",
+    );
     const rawSegments = sortMediaTranscriptSegments(
       (result.segments ?? [])
         .filter((segment): segment is TranscriptSegmentWithText => {

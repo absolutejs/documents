@@ -5,6 +5,7 @@ import {
   type PDFCheckpointStore,
 } from "./checkpoint";
 import type { ExtractedDocument, FileExtractor, OCRProvider } from "../types";
+import { recordDocumentsCall } from "../healthLog";
 
 export type PagedPDFExtractorOptions = {
   provider: OCRProvider;
@@ -51,7 +52,12 @@ export const createPagedPDFExtractor = (
         pageCount: pdf.numPages,
         pages: [],
       };
-      const stored = await options.checkpoints?.load(fingerprint);
+      const store = options.checkpoints;
+      const stored = store
+        ? await recordDocumentsCall("checkpoints", "pdf", () =>
+            store.load(fingerprint),
+          )
+        : undefined;
       if (stored !== undefined && stored !== null) {
         const parsed = pdfCheckpointSchema.parse(stored);
         if (
@@ -137,16 +143,23 @@ export const createPagedPDFExtractor = (
             const single = await PDFDocument.create();
             const [copied] = await single.copyPages(original, [pageNumber - 1]);
             single.addPage(copied!);
-            const result = await options.provider.extractText({
-              ...input,
-              contentType: "application/pdf",
-              data: await single.save(),
-              metadata: {
-                ...input.metadata,
-                pageNumber,
-                pageCount: pdf.numPages,
-              },
-            });
+            const page = await single.save();
+            const result = await recordDocumentsCall(
+              "recognition",
+              options.provider.name,
+              () =>
+                options.provider.extractText({
+                  ...input,
+                  contentType: "application/pdf",
+                  data: page,
+                  metadata: {
+                    ...input.metadata,
+                    pageNumber,
+                    pageCount: pdf.numPages,
+                  },
+                }),
+              (result) => typeof result?.text === "string",
+            );
             // A completed provider result must be checkpointed even when the
             // caller canceled just as it arrived. The next page checks abort.
             const extracted = result.text.trim();
@@ -169,7 +182,11 @@ export const createPagedPDFExtractor = (
           };
           checkpoint.pages.push(saved);
           append(saved);
-          await options.checkpoints?.save(structuredClone(checkpoint));
+          const saving = options.checkpoints;
+          if (saving)
+            await recordDocumentsCall("checkpoints", "pdf", () =>
+              saving.save(structuredClone(checkpoint)),
+            );
           options.onProgress?.({
             page: pageNumber,
             pageCount: pdf.numPages,
