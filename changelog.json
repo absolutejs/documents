@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "fixed",
+					"summary": "Health files a response the client calls invalid as \"invalid\" again: the classifier's word boundaries had been written as backspace characters, so that pattern never matched and such failures counted as generic errors"
+				}
+			],
+			"date": "2026-12-21",
+			"version": "0.1.5"
+		},
+		{
+			"changes": [
+				{
 					"kind": "added",
 					"summary": "Health checks for @absolutejs/health at @absolutejs/documents/health: OCR providers and media transcribers by name (throwing or returning no text), and the PDF checkpoint store. Every call is recorded as it runs",
 					"symbols": [
