@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -24,12 +24,7 @@ export class PDFSafetyError extends Error {
   };
   constructor(
     readonly code:
-      | "size"
-      | "pages"
-      | "password"
-      | "invalid"
-      | "resources"
-      | "output",
+      "size" | "pages" | "password" | "invalid" | "resources" | "output",
     message: string,
   ) {
     super(message);
@@ -295,3 +290,37 @@ export const inspectBoundedPDF = async (
   };
   return { pages, imagePages: [...imagePages], readPage, renderPage };
 };
+
+/** Inspect a private, stable copy. Do not retain the page readers outside work. */
+export async function withBoundedPDF<T>(
+  bytes: Uint8Array,
+  options: BoundedPDFOptions & { maxPages: number; maxFileBytes: number },
+  work: (reader: Awaited<ReturnType<typeof inspectBoundedPDF>>) => Promise<T>,
+): Promise<T> {
+  const limits = { ...options };
+  if (
+    !Number.isSafeInteger(limits.maxPages) ||
+    limits.maxPages < 1 ||
+    !Number.isSafeInteger(limits.maxFileBytes) ||
+    limits.maxFileBytes < 1
+  )
+    throw new RangeError("Explicit positive file and page limits required");
+  limits.signal?.throwIfAborted();
+  if (
+    !(bytes instanceof Uint8Array) ||
+    bytes.byteLength === 0 ||
+    bytes.byteLength > limits.maxFileBytes
+  )
+    throw new PDFSafetyError("size", "PDF outside approved byte limits.");
+  const snapshot = new Uint8Array(bytes);
+  const directory = await mkdtemp(join(tmpdir(), "absolute-pdf-"));
+  try {
+    const path = join(directory, "source.pdf");
+    await writeFile(path, snapshot, { mode: 0o600, flag: "wx" });
+    const reader = await inspectBoundedPDF(path, limits);
+    limits.signal?.throwIfAborted();
+    return await work(reader);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}

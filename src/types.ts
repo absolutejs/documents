@@ -138,6 +138,7 @@ export type OCRProvider = {
 };
 
 export type PDFOCRExtractorOptions = {
+  trust: "local";
   provider: OCRProvider;
   alwaysOCR?: boolean;
   minExtractedTextLength?: number;

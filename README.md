@@ -60,3 +60,9 @@ createDocumentsHealthChecks();
 
 Nothing to wire: every provider call is recorded as it runs. A malformed file
 is the file's problem and never counts.
+
+## Migrating OCR to 0.2
+
+Only explicitly trusted local recognition can use the legacy helpers. Add `trust: "local"` to the options for createPagedPDFExtractor and createPDFOCRExtractor, or to the provider passed to createImageOCRExtractor. This is a host assertion. Local checkpoints can contain plaintext and cannot fence concurrent workers. Do not label a paid API as local.
+
+For paid PDF recognition use the durable AI Gateway OCR path. The new `withBoundedPDF(bytes, { maxPages, maxFileBytes }, work)` helper in @absolutejs/documents/pdf makes a private temporary snapshot, runs the bounded Linux Poppler inspector and removes the snapshot when work settles. Install Poppler and util-linux, use a private temporary filesystem, await all readers inside work and limit concurrent jobs. The helper itself never contacts a recognition provider.

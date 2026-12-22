@@ -23,6 +23,7 @@ export { createPDFOCRExtractor } from "./extractors/pdfOCR";
 export { createTextFileExtractor } from "./extractors/text";
 export {
   inspectBoundedPDF,
+  withBoundedPDF,
   PDFSafetyError,
   type BoundedPDFOptions,
 } from "./pdf/bounded";

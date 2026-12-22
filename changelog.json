@@ -5,6 +5,27 @@
 		{
 			"changes": [
 				{
+					"kind": "breaking",
+					"migration": {
+						"instruction": "Set trust to local only for trusted local providers. Move paid recognition to durable admission. See README.",
+						"manual": true
+					},
+					"summary": "Require explicit local trust for unmanaged OCR and provide bounded PDF snapshots.",
+					"symbols": [
+						"createPagedPDFExtractor",
+						"createPDFOCRExtractor",
+						"createImageOCRExtractor",
+						"PagedPDFExtractorOptions",
+						"PDFOCRExtractorOptions"
+					]
+				}
+			],
+			"date": "2026-12-22",
+			"version": "0.2.0"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Health files a response the client calls invalid as \"invalid\" again: the classifier's word boundaries had been written as backspace characters, so that pattern never matched and such failures counted as generic errors"
 				}

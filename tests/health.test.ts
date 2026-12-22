@@ -44,6 +44,7 @@ describe("documents health", () => {
 
   test("an OCR provider that throws or returns no text fails, by name", async () => {
     const good = createImageOCRExtractor({
+      trust: "local",
       extractText: () => ({ text: "invoice 42" }),
       name: "vision",
     });
@@ -51,6 +52,7 @@ describe("documents health", () => {
     expect((await run("documents_ocr")).status).toBe("pass");
 
     const down = createImageOCRExtractor({
+      trust: "local",
       extractText: () => {
         throw new Error("OCR service: 503");
       },
@@ -64,6 +66,7 @@ describe("documents health", () => {
 
     clearDocumentsHealthLog();
     const empty = createImageOCRExtractor({
+      trust: "local",
       extractText: () => ({}) as unknown as { text: string },
       name: "vision",
     });
@@ -99,6 +102,7 @@ describe("documents health", () => {
       name: "vision",
     };
     const extractor = createPagedPDFExtractor({
+      trust: "local",
       checkpoints: {
         load: async () => {
           throw new Error("checkpoint store: ECONNREFUSED");
