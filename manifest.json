@@ -13,7 +13,7 @@
   },
   "integration": {
     "mode": "code-first",
-    "description": "Import @absolutejs/documents in application code. Use ./pdf for withBoundedPDF on Linux. Legacy OCR extractors require explicit local trust. Paid OCR belongs in the durable gateway."
+    "description": "Import @absolutejs/documents in application code. Use ./pdf for withBoundedPDF on Linux. Use ./audio for bounded mono decoding. Legacy media and OCR extractors require explicit local trust. Paid OCR belongs in the durable gateway."
   },
   "settings": {
     "type": "object",

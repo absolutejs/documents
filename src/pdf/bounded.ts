@@ -1,3 +1,4 @@
+import { boundedTool, ToolError } from "../boundedTool";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -24,7 +25,12 @@ export class PDFSafetyError extends Error {
   };
   constructor(
     readonly code:
-      "size" | "pages" | "password" | "invalid" | "resources" | "output",
+      | "size"
+      | "pages"
+      | "password"
+      | "invalid"
+      | "resources"
+      | "output",
     message: string,
   ) {
     super(message);
@@ -63,114 +69,24 @@ export const inspectBoundedPDF = async (
       "invalid",
       "This file is not a readable PDF. Export it as PDF again.",
     );
-  const run = async (
-    tool: string,
-    args: string[],
-    maxBytes = options.maxOutputBytes ?? 4 * MIB,
-  ) => {
-    options.signal?.throwIfAborted();
-    const started = Date.now();
-    let exitCode: number | undefined;
-    const executable = options.executableDirectory
-      ? join(options.executableDirectory, tool)
-      : tool;
-    const child = Bun.spawn(
-      [
-        "/usr/bin/prlimit",
-        `--as=${options.memoryBytes ?? 512 * MIB}`,
-        "--cpu=30",
-        "--fsize=16777216",
-        "--nofile=64",
-        "--",
-        executable,
-        ...args,
-      ],
-      {
-        env: { PATH: process.env.PATH, LANG: "C", LC_ALL: "C" },
-        stdin: "ignore",
-        stdout: "pipe",
-        stderr: "pipe",
-      },
-    );
-    const controller = new AbortController();
-    const signal = AbortSignal.any([
-      ...(options.signal ? [options.signal] : []),
-      controller.signal,
-    ]);
-    const kill = () => child.kill("SIGKILL");
-    signal.addEventListener("abort", kill, { once: true });
-    const timer = setTimeout(
-      () => controller.abort(),
-      options.timeoutMs ?? 30_000,
-    );
-    const collect = async (
-      stream: ReadableStream<Uint8Array>,
-      limit: number,
-    ) => {
-      const reader = stream.getReader();
-      const chunks: Uint8Array[] = [];
-      let total = 0;
-      try {
-        for (;;) {
-          const part = await reader.read();
-          if (part.done) break;
-          total += part.value.byteLength;
-          if (total > limit) {
-            kill();
-            throw new PDFSafetyError(
-              "output",
-              "This PDF expands beyond safe processing limits. Export a simpler PDF or split it into relevant documents.",
-            );
-          }
-          chunks.push(part.value);
-        }
-        return Buffer.concat(chunks);
-      } finally {
-        reader.releaseLock();
-      }
-    };
+  const execute = boundedTool(options);
+  const run = async (tool: string, args: string[], limit?: number) => {
     try {
-      if (signal.aborted) kill();
-      const [stdout, stderr, exit] = await Promise.all([
-        collect(child.stdout, maxBytes),
-        collect(child.stderr, 64 * 1024),
-        child.exited,
-      ]);
-      exitCode = exit;
-      options.signal?.throwIfAborted();
-      if (controller.signal.aborted)
-        throw new PDFSafetyError(
-          "resources",
-          "This PDF exceeded its processing time limit. Export a simpler PDF or split it into relevant documents.",
-        );
-      if (exit !== 0) {
-        if (/password|encrypted/i.test(stderr.toString()))
-          throw new PDFSafetyError(
-            "password",
-            "This PDF is password-protected. Upload an unlocked copy.",
-          );
-        throw new PDFSafetyError(
-          "resources",
-          "This PDF could not be processed safely. Export it as a new PDF or split it into relevant documents.",
-        );
-      }
-      return stdout;
+      return await execute(tool, args, limit);
     } catch (error) {
-      if (error instanceof PDFSafetyError)
-        error.diagnostics = {
-          tool,
-          exitCode,
-          elapsedMs: Date.now() - started,
-          timedOut: controller.signal.aborted,
-          memoryBytes: options.memoryBytes ?? 512 * MIB,
-          maxOutputBytes: maxBytes,
-        };
-      throw error;
-    } finally {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", kill);
-      kill();
-      await child.exited;
+      if (!(error instanceof ToolError)) throw error;
+      const issue = new PDFSafetyError(
+        error.code,
+        error.code === "password"
+          ? "This PDF is password-protected. Upload an unlocked copy."
+          : error.code === "output"
+            ? "This PDF expands beyond safe processing limits. Export a simpler PDF or split it into relevant documents."
+            : error.diagnostics?.timedOut
+              ? "This PDF exceeded its processing time limit. Export a simpler PDF or split it into relevant documents."
+              : "This PDF could not be processed safely. Export it as a new PDF or split it into relevant documents.",
+      );
+      issue.diagnostics = error.diagnostics;
+      throw issue;
     }
   };
   const info = (await run("pdfinfo", [source], 64 * 1024)).toString();

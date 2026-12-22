@@ -7,6 +7,23 @@
 				{
 					"kind": "breaking",
 					"migration": {
+						"instruction": "Use trust local only for local processing. Use Gateway for paid turns and mediaDocuments for verified transcripts.",
+						"manual": true
+					},
+					"summary": "Require explicit local transcription trust and provide bounded media decoding.",
+					"symbols": [
+						"createMediaFileExtractor"
+					]
+				}
+			],
+			"date": "2026-12-22",
+			"version": "0.3.0"
+		},
+		{
+			"changes": [
+				{
+					"kind": "breaking",
+					"migration": {
 						"instruction": "Set trust to local only for trusted local providers. Move paid recognition to durable admission. See README.",
 						"manual": true
 					},

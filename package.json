@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/documents",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Read files into text: PDF, Office, EPUB, email and mailboxes, archives, plus pluggable OCR and transcription",
   "license": "BUSL-1.1",
@@ -29,6 +29,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./audio": {
+      "types": "./dist/audio.d.ts",
+      "default": "./dist/audio.js"
+    },
     "./pdf": {
       "types": "./dist/pdf/bounded.d.ts",
       "default": "./dist/pdf/bounded.js"
@@ -49,7 +53,7 @@
     "./manifest.json": "./manifest.json"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts src/health.ts src/helpers.ts src/pdf/bounded.ts --outdir dist --root src --target bun --splitting --external @absolutejs/health --external pdfjs-dist --external pdf-lib --external zod && tsc --project tsconfig.build.json",
+    "build": "rm -rf dist && bun build src/index.ts src/health.ts src/helpers.ts src/pdf/bounded.ts src/audio.ts --outdir dist --root src --target bun --splitting --external @absolutejs/health --external pdfjs-dist --external pdf-lib --external zod && tsc --project tsconfig.build.json",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",

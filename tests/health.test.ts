@@ -76,6 +76,7 @@ describe("documents health", () => {
 
   test("a failing transcriber fails transcription", async () => {
     const extractor = createMediaFileExtractor({
+      trust: "local",
       name: "whisper",
       transcribe: () => {
         throw new Error("transcriber: ECONNREFUSED");

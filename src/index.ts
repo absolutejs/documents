@@ -16,7 +16,7 @@ export { createEPUBExtractor } from "./extractors/epub";
 export { createImageOCRExtractor } from "./extractors/image";
 export { createLegacyDocumentExtractor } from "./extractors/legacy";
 export { createMailboxContainerExtractor } from "./extractors/mailbox";
-export { createMediaFileExtractor } from "./extractors/media";
+export { createMediaFileExtractor, mediaDocuments } from "./extractors/media";
 export { createOfficeDocumentExtractor } from "./extractors/office";
 export { createPDFFileExtractor } from "./extractors/pdf";
 export { createPDFOCRExtractor } from "./extractors/pdfOCR";
