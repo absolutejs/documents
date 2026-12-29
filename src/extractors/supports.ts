@@ -9,6 +9,7 @@ import {
   LEGACY_DOCUMENT_FILE_EXTENSIONS,
   MAILBOX_CONTAINER_FILE_EXTENSIONS,
   OFFICE_FILE_EXTENSIONS,
+  mediaTypeOf,
   PDF_FILE_EXTENSIONS,
   TEXT_FILE_EXTENSIONS,
   VIDEO_FILE_EXTENSIONS,
@@ -21,8 +22,7 @@ import { type ExtractionInput } from "../types";
 export const textExtractorSupports = (input: ExtractionInput) => {
   // URL format inference may default to text for an opaque signed URL. That
   // default must never authorize decoding an image/archive/media payload.
-  const mediaType =
-    (input.contentType ?? "").split(";", 1)[0]?.trim().toLowerCase() ?? "";
+  const mediaType = mediaTypeOf(input.contentType);
   if (
     /^(image|audio|video)\//u.test(mediaType) ||
     [
@@ -58,14 +58,19 @@ export const textExtractorSupports = (input: ExtractionInput) => {
   return isLikelyTextData(input.data);
 };
 
-export const pdfExtractorSupports = (input: ExtractionInput) => {
-  const contentType = (input.contentType ?? "").toLowerCase();
-  if (contentType.includes("application/pdf")) {
-    return true;
-  }
-
-  return PDF_FILE_EXTENSIONS.has(inferExtensionFromInput(input));
-};
+export const pdfExtractorSupports = (input: ExtractionInput) =>
+  mediaTypeOf(input.contentType) === "application/pdf" ||
+  [
+    input.path,
+    input.name,
+    input.path || input.name ? undefined : input.source,
+  ].some(
+    (value) =>
+      value !== undefined &&
+      PDF_FILE_EXTENSIONS.has(
+        inferExtensionFromInput({ name: value.split(/[?#]/u, 1)[0]! }),
+      ),
+  );
 
 export const mediaExtractorSupports = (input: ExtractionInput) => {
   const contentType = (input.contentType ?? "").toLowerCase();

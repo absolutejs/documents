@@ -162,11 +162,11 @@ export const inferFormatFromName = (value: string | undefined) => {
   return inferFormatFromPath(value);
 };
 
+export const mediaTypeOf = (contentType?: string | null) =>
+  (contentType ?? "").split(";", 1)[0]!.trim().toLowerCase();
+
 export const inferFormatFromContentType = (contentType: string | null) => {
-  const normalizedType = (contentType || "")
-    .split(";", 1)[0]!
-    .trim()
-    .toLowerCase();
+  const normalizedType = mediaTypeOf(contentType);
   if (OFFICE_MIME_EXTENSIONS[normalizedType]) return undefined;
   if (normalizedType.includes("html")) {
     return "html";

@@ -14,6 +14,7 @@ import {
   inferFormatFromContentType,
   inferFormatFromName,
   inferNameFromInput,
+  mediaTypeOf,
 } from "./formats";
 import {
   type DocumentContent,
@@ -84,7 +85,8 @@ const registrationMatches = async (
   registration: ExtractorRegistration,
   input: ExtractorRegistryInput,
 ) => {
-  const normalizedContentType = input.inferredContentType?.toLowerCase();
+  const normalizedContentType = input.inferredContentType?.trim().toLowerCase();
+  const mediaType = mediaTypeOf(normalizedContentType);
   const normalizedExtension = input.inferredExtension?.toLowerCase();
   const normalizedName = (
     input.path ??
@@ -96,9 +98,13 @@ const registrationMatches = async (
 
   if (
     registration.contentTypes?.length &&
-    !registration.contentTypes.some(
-      (entry) => normalizedContentType === entry.toLowerCase(),
-    )
+    !registration.contentTypes.some((entry) => {
+      const expected = entry.trim().toLowerCase();
+      return (
+        expected === normalizedContentType ||
+        (mediaType !== "" && expected === mediaType)
+      );
+    })
   ) {
     return false;
   }
