@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Check extractor contracts, registry routing, local OCR trust, checkpoint stores, uploads and bounded PDF and audio operations with Doctor.",
+					"symbols": [
+						"readDocument"
+					]
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.3.3"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Route parameterized media types through the registry and recognize PDFs consistently across native, OCR and paged extraction.",
 					"symbols": [
