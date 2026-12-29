@@ -1,3 +1,4 @@
+import { pdfExtractorSupports } from "../extractors/supports";
 import {
   pdfCheckpointSchema,
   PDFIncompleteError,
@@ -32,11 +33,7 @@ export const createPagedPDFExtractor = (
     );
   return {
     name: `absolute_pdf_paged:${options.provider.name}`,
-    supports: (input) =>
-      input.contentType === "application/pdf" ||
-      /\.pdf(?:[?#].*)?$/iu.test(
-        input.name ?? input.path ?? input.source ?? "",
-      ),
+    supports: pdfExtractorSupports,
     extract: async (input) => {
       options.signal?.throwIfAborted();
       await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
